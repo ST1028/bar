@@ -53,7 +53,7 @@ const PatronSelector = ({ open, onClose, onCreate, patrons }: PatronSelectorProp
                 key={patron.id}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1, duration: 0.3 }}
+                transition={{ delay: Math.min(index * 0.04, 0.2), duration: 0.26 }}
               >
                 <ListItem disablePadding>
                   <ListItemButton

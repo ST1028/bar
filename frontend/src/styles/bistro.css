@@ -216,7 +216,7 @@
   border: 1px solid transparent;
   touch-action: manipulation;
 }
-.portrait-styles, .portrait-options { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.portrait-styles { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0,1fr)); }
 .portrait-styles button {
   border-color: var(--blue);
   border-radius: 18px;
@@ -226,8 +226,3 @@
   gap: 4px;
 }
 .portrait-styles button[aria-pressed=true] { background: var(--blue); color: var(--cream); }
-.portrait-options { grid-template-columns: repeat(4, minmax(0,1fr)); margin-top: 16px; gap: 6px; }
-.portrait-options button { border-radius: 50%; padding: 0; justify-self: center; border-width: 2px; }
-.portrait-options button[aria-pressed=true] { border-color: var(--red); }
-.portrait-auto { margin: 6px auto 0; font-size: 14px; }
-.portrait-auto[aria-pressed=true] { text-decoration: underline; text-underline-offset: 5px; }

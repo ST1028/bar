@@ -85,7 +85,7 @@ const CartItemCard = ({ item }: CartItemCardProps) => {
                   }
                 }}
               >
-                {item.quantity}
+                <span className="amount-change" key={item.quantity}>{item.quantity}</span>
               </Button>
               <Button
                 aria-label="数量を増やす"

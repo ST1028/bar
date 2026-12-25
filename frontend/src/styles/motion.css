@@ -1,0 +1,134 @@
+:root {
+  --ease-out: cubic-bezier(.18,.78,.24,1);
+}
+
+@keyframes menu-rise {
+  from { opacity: 0; transform: translateY(13px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sheet-in {
+  from { transform: translateY(min(240px,35vh)); opacity: .35; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes sheet-out {
+  to { transform: translateY(110px); opacity: 0; }
+}
+@keyframes pour {
+  from { opacity: .25; transform: scale(.82) rotate(-4deg); }
+  72% { opacity: 1; transform: scale(1.012) rotate(.35deg); }
+  to { transform: none; }
+}
+@keyframes twinkle {
+  0%,100% { opacity: 0; transform: scale(.15) rotate(-25deg); }
+  40% { opacity: 1; transform: scale(1.14) rotate(6deg); }
+  62% { opacity: 1; transform: scale(.92) rotate(0deg); }
+}
+@keyframes count-up {
+  from { opacity: .55; transform: translateY(4px) scale(.88); }
+  60% { transform: translateY(-1px) scale(1.1); }
+  to { transform: none; }
+}
+@keyframes bag-count {
+  from { scale: .65; }
+  60% { scale: 1.15; }
+  to { scale: 1; }
+}
+@keyframes nod {
+  0%,100% { transform: none; }
+  33% { transform: translateY(-3px) rotate(-8deg) scale(1.14); }
+  68% { transform: translateY(1px) rotate(4deg); }
+}
+@keyframes stamp {
+  from { opacity: .3; transform: scale(.65) rotate(-14deg); }
+  67% { transform: scale(1.09) rotate(4deg); }
+  to { transform: none; }
+}
+.cart-flight {
+  pointer-events: none;
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  z-index: 1600;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 2px var(--cream), 0 4px 12px #77301033;
+}
+.cart-flight::before, .cart-flight::after {
+  content: '';
+  position: absolute;
+  background: var(--cream);
+  inset: 9px 5px;
+}
+.cart-flight::after { transform: rotate(90deg); }
+.amount-change { display: inline-block; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Tap feedback is independent of component transforms and keyboard focus. */
+  :is(.MuiButtonBase-root,.bistro-nav a,.portrait-styles button,.amplify-button,.bistro-brand) {
+    transition-property: scale, color, background-color, border-color, box-shadow;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(.MuiButtonBase-root,.bistro-nav a,.portrait-styles button,.amplify-button,.bistro-brand):active {
+    scale: .96;
+    transition-duration: 70ms;
+  }
+  .bistro .add-drink:active { transform: scale(.84) rotate(14deg); }
+  .bistro-nav a[aria-current] svg { animation: nod .34s var(--ease-out); }
+  .bistro-nav .cart-filled svg { animation: nod .39s .36s var(--ease-out); }
+  .bistro-nav .cart-filled .MuiBadge-badge { animation: bag-count .26s .38s; }
+  .bistro .bistro-tabs button { transition: background-color .19s, color .19s, transform .14s; }
+  .bistro .bistro-tabs button[aria-pressed=true] { animation: count-up .27s var(--ease-out); }
+  .drink-search, .wine-cover, .bistro .menu-heading { animation: menu-rise .28s var(--ease-out); }
+  .drink-grid > .drink:nth-child(-n+8) { animation: menu-rise .32s var(--ease-out) backwards; }
+  .drink-grid > .drink:nth-child(2) { animation-delay: 35ms; }
+  .drink-grid > .drink:nth-child(n+3):nth-child(-n+4) { animation-delay: 65ms; }
+  .drink-grid > .drink:nth-child(n+5):nth-child(-n+8) { animation-delay: 95ms; }
+  .MuiDialog-root .MuiDialog-paper { animation: sheet-in .3s var(--ease-out); }
+  .drink-sheet.leaving .MuiDialog-paper { animation: sheet-out .17s ease-in forwards; }
+  .drink-sheet:not(.leaving) .drink-detail > img { animation: pour .49s .04s var(--ease-out) backwards; }
+  .drink-sheet:not(.leaving) .drink-detail > :is(h2,p,.MuiFormControl-root,.quantity) {
+    animation: menu-rise .29s .085s var(--ease-out) backwards;
+  }
+  .drink-sheet:not(.leaving) .MuiDialogActions-root { animation: menu-rise .28s .12s var(--ease-out) backwards; }
+  .drink-sheet:not(.leaving) .drink-detail::before,
+  .drink-sheet:not(.leaving) .drink-detail::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    z-index: 1;
+    width: 25px;
+    height: 34px;
+    top: 58px;
+    left: 14%;
+    background: var(--red);
+    clip-path: polygon(51% 0,60% 40%,100% 50%,60% 59%,50% 100%,40% 59%,0 50%,40% 40%);
+    animation: twinkle .65s .16s both;
+  }
+  .drink-sheet:not(.leaving) .drink-detail::after {
+    width: 14px;
+    height: 20px;
+    top: 92px;
+    left: 10%;
+    background: var(--blue);
+    animation-delay: .26s;
+  }
+  .amount-change { animation: count-up .25s var(--ease-out); }
+  .portrait-styles [aria-pressed=true] .guest-art,
+  .MuiDrawer-paper .guest-art, .MuiListItemAvatar-root .guest-art { animation: stamp .4s var(--ease-out); }
+  .MuiAccordionDetails-root { animation: menu-rise .24s var(--ease-out); }
+}
+@media (hover:hover) and (prefers-reduced-motion: no-preference) {
+  .drink-info img { transition: transform .28s var(--ease-out); }
+  .drink-info:hover img { transform: scale(1.025); }
+  .bistro .add-drink:hover:not(:active) { transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .bistro button:active, .bistro-nav button:active { transform: none !important; }
+}

@@ -16,7 +16,7 @@ interface Props {
   item: MenuItem;
   category: string;
   onDetail: () => void;
-  onAdd: () => void;
+  onAdd: (button: HTMLButtonElement) => void;
 }
 
 export default function DrinkCard({ item, category, onDetail, onAdd }: Props) {
@@ -30,7 +30,7 @@ export default function DrinkCard({ item, category, onDetail, onAdd }: Props) {
       </button>
       <div className="drink-price">
         ¥{item.price.toLocaleString()}
-        <button className="add-drink" aria-label={item.name + 'を追加'} onClick={onAdd}><Add /></button>
+        <button className="add-drink" aria-label={item.name + 'を追加'} onClick={e => onAdd(e.currentTarget)}><Add /></button>
       </div>
     </article>
   );

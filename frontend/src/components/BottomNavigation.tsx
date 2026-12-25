@@ -18,7 +18,7 @@ const BottomNavigation = ({ onCart }: { onCart: () => void }) => {
         <History />注文履歴
       </Link>
       <button onClick={onCart}>
-        <Badge badgeContent={count} color="secondary"><ShoppingBagOutlined /></Badge>カート
+        <Badge key={count} className={count ? "cart-filled" : undefined} badgeContent={count} color="secondary"><ShoppingBagOutlined /></Badge>カート
       </button>
     </nav>
   );

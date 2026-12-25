@@ -164,7 +164,7 @@ const HistoryPage = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -20 }}
-                    transition={{ delay: index * 0.1, duration: 0.3 }}
+                    transition={{ delay: Math.min(index * 0.04, 0.2), duration: 0.26 }}
                   >
                     <Card elevation={2}>
                       <CardContent sx={{ pb: 2 }}>

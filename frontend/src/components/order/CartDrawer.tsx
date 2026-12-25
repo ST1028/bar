@@ -130,7 +130,7 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
             }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <PatronAvatar id={selectedPatron.id} portrait={selectedPatron.portrait} size={52} />
+                  <PatronAvatar key={selectedPatron.id} id={selectedPatron.id} portrait={selectedPatron.portrait} size={52} />
                   <Box>
                     <Typography variant="caption" sx={{ display: 'block' }}>
                       注文者
@@ -216,19 +216,22 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
               </motion.div>
             ) : (
               <List sx={{ p: 0 }}>
-                {items.map((item, index) => (
-                  <motion.div
-                    key={item.lineId}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ delay: index * 0.1, duration: 0.3 }}
-                  >
-                    <ListItem sx={{ px: 0 }}>
-                      <CartItemCard item={item} />
-                    </ListItem>
-                  </motion.div>
-                ))}
+                <AnimatePresence>
+                  {items.map((item, index) => (
+                    <motion.div
+                      layout="position"
+                      key={item.lineId}
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -22, height: 0, overflow: 'hidden', transition: { duration: 0.18 } }}
+                      transition={{ delay: Math.min(index * 0.045, 0.18), duration: 0.26 }}
+                    >
+                      <ListItem sx={{ px: 0 }}>
+                        <CartItemCard item={item} />
+                      </ListItem>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
               </List>
             )}
           </AnimatePresence>
@@ -240,7 +243,7 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
               <Typography variant="h6">合計</Typography>
               <Typography variant="h6" color="primary" fontWeight={600}>
-                ¥{getTotalAmount().toLocaleString()}
+                <span key={getTotalAmount()} className="amount-change">¥{getTotalAmount().toLocaleString()}</span>
               </Typography>
             </Box>
             <Button

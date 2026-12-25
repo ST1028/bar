@@ -19,6 +19,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { Add, EditOutlined } from '@mui/icons-material';
+import { defaultPortrait } from '../utils/avatar';
 import PortraitPicker from '../components/PortraitPicker';
 import PatronAvatar from '../components/PatronAvatar';
 import type { AxiosError } from 'axios';
@@ -59,7 +60,7 @@ const PatronPage = () => {
   const handleOpenDialog = (patron?: Patron) => {
     setEditingPatron(patron ?? null);
     setPatronName(patron?.name ?? '');
-    setPortrait(patron?.portrait ?? null);
+    setPortrait(patron ? patron.portrait ?? defaultPortrait(patron.id) : null);
     setDialogOpen(true);
   };
 
@@ -68,7 +69,7 @@ const PatronPage = () => {
   };
 
   const handleSubmit = () => {
-    if (!patronName.trim() || save.isPending) return;
+    if (!patronName.trim() || portrait === null || save.isPending) return;
     save.mutate({ name: patronName.trim(), portrait });
   };
 
@@ -153,7 +154,7 @@ const PatronPage = () => {
             onClick={handleSubmit}
             variant="contained"
             disabled={
-              !patronName.trim() ||
+              !patronName.trim() || portrait === null ||
               save.isPending
             }
           >
