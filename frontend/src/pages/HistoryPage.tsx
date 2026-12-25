@@ -19,7 +19,8 @@ import {
   AccordionDetails,
 } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material';
-import { History, ExpandMore } from '@mui/icons-material';
+import { ExpandMore } from '@mui/icons-material';
+import BistroIcon from '../components/BistroIcon';
 import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -147,7 +148,7 @@ const HistoryPage = () => {
 
           {!groupedOrders || groupedOrders.length === 0 ? (
             <Box sx={{ textAlign: 'center', py: 6 }}>
-              <History sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
+              <BistroIcon name="history" sx={{ fontSize: 64, color: 'primary.main', mb: 2 }} />
               <Typography variant="h6" color="text.secondary" gutterBottom>
                 注文履歴がありません
               </Typography>

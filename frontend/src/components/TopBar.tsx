@@ -1,5 +1,6 @@
 import { AppBar, Toolbar, IconButton, Menu, MenuItem, Box } from '@mui/material';
-import { AccountCircleOutlined, ExitToApp, Search } from '@mui/icons-material';
+import { ExitToApp } from '@mui/icons-material';
+import BistroIcon from './BistroIcon';
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { signOut } from 'aws-amplify/auth';
@@ -56,17 +57,16 @@ const TopBar = () => {
         <Link className="bistro-brand" to="/">SF BAR<i>!</i></Link>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <IconButton color="inherit" aria-label="検索" onClick={() => navigate('/?search')}>
-            <Search />
+            <BistroIcon name="search" />
           </IconButton>
           <IconButton
-            size="small"
             aria-label="アカウント"
             aria-controls="menu-appbar"
             aria-haspopup="true"
             onClick={handleMenu}
             color="inherit"
           >
-            <AccountCircleOutlined sx={{ fontSize: 24 }} />
+            <BistroIcon name="account" />
           </IconButton>
           <Menu
             id="menu-appbar"

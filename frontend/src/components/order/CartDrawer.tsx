@@ -8,7 +8,8 @@ import {
   Button,
   IconButton,
 } from '@mui/material';
-import { Close, ShoppingCart } from '@mui/icons-material';
+import { Close } from '@mui/icons-material';
+import BistroIcon from '../BistroIcon';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -100,7 +101,7 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
         flexDirection: 'column' 
       }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-          <ShoppingCart sx={{ mr: 1 }} />
+          <BistroIcon name="bag" sx={{ mr: 1 }} />
           <Typography variant="h6" sx={{ flexGrow: 1 }}>
             カート ({items.length}品目)
           </Typography>
@@ -195,7 +196,7 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
                 transition={{ duration: 0.3 }}
               >
                 <Box sx={{ textAlign: 'center', py: 4 }}>
-                  <ShoppingCart sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
+                  <BistroIcon name="bag" sx={{ fontSize: 64, color: 'primary.main', mb: 2 }} />
                   <Typography variant="h6" color="text.secondary">
                     カートが空です
                   </Typography>

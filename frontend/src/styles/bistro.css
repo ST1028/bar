@@ -56,7 +56,8 @@
   flex-direction: column;
   gap: 4px;
 }
-.bistro-nav > a[aria-current] { color: #ca3015; font-weight: 700; }
+.bistro-nav svg, .app-header .MuiIconButton-root svg { font-size: 28px; }
+.bistro-nav > a[aria-current] { --icon-accent: var(--blue); color: #ca3015; font-weight: 700; }
 .bistro { width: min(91%, 1060px); margin: auto; color: var(--blue); }
 .wine-cover {
   background: #fff5c7 url('../assets/bistro/wine.webp') center / cover no-repeat;
