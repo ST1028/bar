@@ -1,0 +1,190 @@
+:root {
+  --cream: #fff9df;
+  --blue: #123798;
+  --red: #de3518;
+  --display: Georgia, 'Times New Roman', serif;
+  --header-height: 72px;
+  --bottom-height: 68px;
+  --content-padding-top: calc(var(--header-height) + var(--safe-top));
+  --content-padding-bottom: calc(var(--bottom-height) + var(--safe-bottom) + 24px);
+  --fab-bottom: var(--content-padding-bottom);
+  --header-bg: var(--cream);
+  --bottom-bg: var(--cream);
+  --elevation-header: none;
+  --elevation-bottom: none;
+  background: var(--cream);
+}
+
+.app-header .MuiToolbar-root { width: min(100%, 1100px); margin: auto; padding-inline: 10px; }
+.bistro-brand {
+  font: italic 900 38px/1 var(--display);
+  letter-spacing: -.075em;
+  color: var(--blue);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bistro-brand i { color: var(--red); }
+.app-header .bistro-brand { position: absolute; left: 50%; transform: translateX(-50%); }
+.bistro-nav {
+  display: flex;
+  justify-content: center;
+  height: calc(var(--bottom-height) + var(--safe-bottom));
+  border-top: 1px solid var(--blue);
+  z-index: 1000;
+}
+.bistro button, .bistro-nav button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: transform .15s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.bistro button:active, .bistro-nav button:active { transform: scale(.95); }
+.bistro-nav > :is(a,button) {
+  flex: 1;
+  max-width: 190px;
+  color: var(--blue);
+  text-decoration: none;
+  font: 500 12px/1.5 system-ui, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+}
+.bistro-nav > a[aria-current] { color: #ca3015; font-weight: 700; }
+.bistro { width: min(91%, 1060px); margin: auto; color: var(--blue); }
+.wine-cover {
+  background: #fff5c7 url('../assets/bistro/wine.webp') center / cover no-repeat;
+  position: relative;
+  border: 1.5px solid var(--blue);
+  border-radius: 48% / 14%;
+  aspect-ratio: 1.52;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.bistro .wine-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding-left: 7%;
+  text-align: left;
+}
+.wine-info em { font: italic clamp(13px,3.8vw,23px) var(--display); color: #bc2c15; }
+.wine-info strong, .menu-heading h1 {
+  font: italic 900 clamp(36px,12vw,96px)/.86 var(--display);
+  letter-spacing: -.065em;
+  margin: 9px 0 14px;
+}
+.wine-info span { font-size: clamp(12px,3vw,17px); max-width: 44%; }
+.bistro .add-drink, .bistro .heart {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--red);
+  color: white;
+  width: 44px;
+  height: 44px;
+}
+.wine-cover .add-drink { position: absolute; right: 10%; bottom: 7%; }
+.bistro-tabs {
+  position: sticky;
+  top: var(--content-padding-top);
+  scroll-margin-top: var(--content-padding-top);
+  z-index: 5;
+  background: var(--cream);
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 18px 0 9px;
+}
+.bistro-tabs button {
+  flex: none;
+  font-size: 14px;
+  padding: 0 16px;
+  border: 1px solid;
+  border-radius: 30px;
+}
+.bistro-tabs [aria-pressed=true] { background: var(--blue); color: var(--cream); }
+.menu-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px dashed;
+  padding: 10px 0 12px;
+  margin-bottom: 15px;
+}
+.menu-heading h1 { font-size: 32px; line-height: 1.1; margin: 0; }
+.menu-heading span { font-size: 13px; }
+.drink-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 10px; }
+.drink {
+  border: 1px solid;
+  border-radius: 130px 130px 14px 14px;
+  position: relative;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+}
+.drink .drink-info { width: 100%; display: flex; flex-direction: column; align-items: center; flex: 1; }
+.drink-info img, .drink-info .drink-placeholder {
+  aspect-ratio: 1;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 50% 50% 7px 7px;
+}
+.drink-placeholder { display: grid; place-items: center; background: #f6e6bf; color: var(--red); }
+.drink-placeholder svg { font-size: 60px; }
+.drink-info strong { font-size: 15px; font-weight: 600; margin: 10px 0 4px; overflow-wrap: anywhere; }
+.drink-info span { font: italic 16px/1.25 var(--display); color: #43558d; overflow-wrap: anywhere; }
+.drink-info small { color: #b83117; }
+.drink .heart { position: absolute; top: 21px; right: 10%; color: var(--blue); background: var(--cream); }
+.heart[aria-pressed=true] { color: var(--red); }
+.drink-price { display: flex; align-items: center; justify-content: center; gap: 14px; font: italic bold 19px var(--display); margin-top: 8px; }
+.drink-detail > img, .drink-detail .drink-placeholder { display: block; margin: auto; width: min(100%, 30dvh); aspect-ratio: 1; object-fit: cover; border-radius: 50% 50% 12px 12px; }
+.drink-detail .drink-placeholder { display: grid; }
+.drink-detail p { white-space: pre-line; font-size: 14px; margin-bottom: 0; }
+.drink-detail .dialog-close { position: absolute; top: 12px; right: 12px; background: var(--blue); color: white; }
+.quantity, .drink-search { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.quantity span { margin-right: auto; }
+.quantity button { color: var(--blue); border: 1px solid; }
+.drink-search input { min-width: 0; flex: 1; font-size: 16px; border: 1px solid; padding: 12px 16px; background: transparent; color: var(--blue); border-radius: 26px; }
+.bistro-login [data-amplify-authenticator] {
+  --amplify-components-authenticator-router-background-color: transparent;
+  --amplify-components-authenticator-router-border-width: 0;
+  --amplify-components-authenticator-router-box-shadow: none;
+  --amplify-components-authenticator-form-padding: 0;
+  --amplify-colors-brand-primary-80: var(--blue);
+  --amplify-colors-brand-primary-90: var(--blue);
+  --amplify-radii-small: 16px;
+}
+.bistro-login .wine-cover { background-size: cover; max-height: 230px; width: 100%; }
+@media(max-width: 370px) {
+  .app-header .bistro-brand { font-size: 29px; }
+  .drink-info strong { font-size: 14px; }
+  .drink-price { gap: 7px; font-size: 17px; }
+}
+@media(min-width: 640px) {
+  .drink-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+  .bistro .wine-cover { max-height: 400px; width: 100%; background-position: 85% center; background-size: contain; }
+  .bistro .wine-info { padding-left: 12%; }
+  .wine-cover .add-drink { right: 12%; bottom: 10%; }
+}
+@media(min-width: 940px) {
+  .drink-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .drink .heart { right: 16%; top: 10%; }
+}
+.bistro-login .bistro-brand { font-size: clamp(34px,11vw,58px); line-height: .9; margin-left: 9%; text-align: left; }
+.bistro-login .amplify-button--primary { background: var(--blue); border-radius: 26px; }
+.bistro-login .amplify-button--link, .bistro-login .amplify-label { color: var(--blue); }
+.bistro-login .amplify-field { text-align: left; }
+.bistro-login .amplify-input { font-size: 16px; border-radius: 12px; background: #fffdf2; }
+.bistro-login .amplify-field-group__outer-end button { border-radius: 0 12px 12px 0; }

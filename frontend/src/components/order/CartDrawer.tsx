@@ -13,6 +13,8 @@ import { Close, ShoppingCart } from '@mui/icons-material';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 
+import type { CartItem } from '../../types';
+import type { AxiosError } from 'axios';
 import { useCartStore } from '../../stores/cart';
 import { orderAPI, patronAPI } from '../../services/api';
 import { getAvatarUrl } from '../../utils/avatar';
@@ -34,10 +36,10 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
     queryFn: patronAPI.getPatrons,
   });
 
-  const selectedPatron = patrons?.find((p: any) => p.id === selectedPatronId);
+  const selectedPatron = patrons?.find(p => p.id === selectedPatronId);
 
   const createOrderMutation = useMutation({
-    mutationFn: ({ patronId, items }: { patronId: string; items: any[] }) =>
+    mutationFn: ({ patronId, items }: { patronId: string; items: CartItem[] }) =>
       orderAPI.createOrder(patronId, items),
     onSuccess: () => {
       onOrderSuccess();
@@ -45,7 +47,7 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
       onClose();
       queryClient.invalidateQueries({ queryKey: ['orders'] });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<{ message?: string }>) => {
       console.error('Order submission failed:', error);
       // Keep error toast for errors
       import('react-hot-toast').then(({ default: toast }) => {
@@ -64,11 +66,15 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
 
   return (
     <Drawer
-      anchor="right"
+      anchor="bottom"
       open={open}
       onClose={onClose}
       PaperProps={{
-        sx: { width: { xs: '100%', sm: 400 } },
+        sx: {
+          width: '100%', maxWidth: 500, mx: 'auto', maxHeight: '92dvh',
+          height: items.length ? 'min(92dvh, 760px)' : 'min(88dvh, 520px)',
+          bgcolor: 'background.default', borderRadius: '24px 24px 0 0',
+        },
       }}
       ModalProps={{
         keepMounted: false,
@@ -88,7 +94,8 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
     >
       <Box sx={{ 
         p: 2, 
-        pt: 'calc(44px + 16px)', // ヘッダー44px + 余白16px 
+        pb: 'calc(16px + var(--safe-bottom))',
+        overflow: 'auto',
         height: '100%', 
         display: 'flex', 
         flexDirection: 'column' 
@@ -119,7 +126,7 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
               borderColor: 'primary.main', 
               borderRadius: 2, 
               p: 2,
-              bgcolor: 'primary.light',
+              bgcolor: 'primary.main',
               color: 'primary.contrastText'
             }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -162,22 +169,22 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
           ) : (
             <Box sx={{ 
               border: 1, 
-              borderColor: 'warning.main', 
+              borderColor: 'divider',
               borderRadius: 2, 
               p: 2,
-              bgcolor: 'warning.light',
+              bgcolor: 'background.paper',
               textAlign: 'center'
             }}>
-              <Typography variant="subtitle2" sx={{ mb: 1, color: 'warning.dark' }}>
+              <Typography variant="subtitle2" sx={{ mb: 1, color: 'text.primary' }}>
                 注文者を選択してください
               </Typography>
               <Button
                 variant="contained"
                 onClick={onPatronSelect}
                 sx={{ 
-                  bgcolor: 'warning.main',
+                  bgcolor: 'secondary.main',
                   '&:hover': {
-                    bgcolor: 'warning.dark'
+                    bgcolor: 'text.primary'
                   }
                 }}
               >
@@ -188,7 +195,7 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
         </Box>
 
 
-        <Box sx={{ flex: 1, overflow: 'auto' }}>
+        <Box sx={{ flex: 1, minHeight: 160, overflow: 'auto' }}>
           <AnimatePresence>
             {items.length === 0 ? (
               <motion.div

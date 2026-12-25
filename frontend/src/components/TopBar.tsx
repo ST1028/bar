@@ -1,11 +1,13 @@
-import { AppBar, Toolbar, Typography, IconButton, Menu, MenuItem, Avatar, Box } from '@mui/material';
-import { AccountCircle, ExitToApp } from '@mui/icons-material';
+import { AppBar, Toolbar, IconButton, Menu, MenuItem, Box } from '@mui/material';
+import { AccountCircleOutlined, ExitToApp, Search, PeopleOutline } from '@mui/icons-material';
+import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { signOut } from 'aws-amplify/auth';
 import { useAuthStore } from '../stores/auth';
 import toast from 'react-hot-toast';
 
 const TopBar = () => {
+  const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -34,12 +36,12 @@ const TopBar = () => {
       position="fixed" 
       className="app-header"
       sx={{ 
-        zIndex: 'var(--z-header)',
+        zIndex: 1100,
         bgcolor: 'var(--header-bg)',
-        color: 'black',
+        color: 'primary.main',
         boxShadow: 'var(--elevation-header)',
         backdropFilter: 'var(--header-backdrop)',
-        height: 'var(--header-height)',
+        height: 'calc(var(--header-height) + var(--safe-top))',
         minHeight: 'var(--header-height)',
         paddingTop: 'var(--safe-top)',
         paddingLeft: 'var(--safe-left)',
@@ -51,41 +53,23 @@ const TopBar = () => {
         height: 'var(--header-height)',
         px: 2
       }}>
-        {/* 左側のスペーサー */}
-        <Box sx={{ display: 'flex', alignItems: 'center', width: 48 }}>
-          <Avatar 
-            src="https://bar-file.s3.ap-northeast-1.amazonaws.com/bar-icon.png"
-            alt="SF BAR Logo"
-            sx={{ 
-              width: 24, 
-              height: 24, 
-              bgcolor: 'primary.light'
-            }}
-          />
-        </Box>
-        
-        {/* 中央のブランド名 */}
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexGrow: 1 }}>
-          <Typography variant="h6" component="div" sx={{
-            fontWeight: 300,
-            letterSpacing: '0.05em',
-            fontSize: '18px'
-          }}>
-            SF BAR
-          </Typography>
-        </Box>
-        
-        {/* 右側のユーザーメニュー */}
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: 48 }}>
+        <IconButton aria-label="注文者管理" color="inherit" component={Link} to="/patrons">
+          <PeopleOutline />
+        </IconButton>
+        <Link className="bistro-brand" to="/">SF BAR<i>!</i></Link>
+        <Box sx={{ ml: 'auto', display: 'flex' }}>
+          <IconButton color="inherit" aria-label="検索" onClick={() => navigate('/?search')}>
+            <Search />
+          </IconButton>
           <IconButton
             size="small"
-            aria-label="account of current user"
+            aria-label="アカウント"
             aria-controls="menu-appbar"
             aria-haspopup="true"
             onClick={handleMenu}
             color="inherit"
           >
-            <AccountCircle sx={{ fontSize: 24 }} />
+            <AccountCircleOutlined sx={{ fontSize: 24 }} />
           </IconButton>
           <Menu
             id="menu-appbar"
@@ -105,6 +89,10 @@ const TopBar = () => {
             <MenuItem disabled>
               {user?.email}
             </MenuItem>
+            <MenuItem component={Link} to="/patrons" onClick={handleClose}>注文者管理</MenuItem>
+            {(user?.groups?.includes('admin') || user?.email === 'admin@example.com') && (
+              <MenuItem component={Link} to="/admin" onClick={handleClose}>管理画面</MenuItem>
+            )}
             <MenuItem onClick={handleLogout}>
               <ExitToApp sx={{ mr: 1 }} />
               ログアウト

@@ -1,10 +1,14 @@
 import { useEffect } from 'react';
 import { Box, Container, Paper, Typography } from '@mui/material';
-import { Authenticator } from '@aws-amplify/ui-react';
+import { I18n } from 'aws-amplify/utils';
+import { Authenticator, translations } from '@aws-amplify/ui-react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth';
 import '@aws-amplify/ui-react/styles.css';
+
+I18n.putVocabularies(translations);
+I18n.setLanguage('ja');
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -29,24 +33,25 @@ const LoginPage = () => {
         px: 2,
       }}
     >
-      <Container maxWidth="sm">
+      <Container maxWidth="sm" className="bistro-login" disableGutters>
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
           <Paper
-            elevation={8}
+            elevation={0}
             sx={{
-              p: 4,
+              p: { xs: 2, sm: 4 },
+              bgcolor: 'transparent',
               borderRadius: 3,
               textAlign: 'center',
             }}
           >
-            <Typography variant="h4" component="h1" gutterBottom>
-              Bar
-            </Typography>
-            <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+            <div className="wine-cover">
+              <h1 className="bistro-brand">SF<br />BAR<i>!</i></h1>
+            </div>
+            <Typography variant="body1" color="text.secondary" sx={{ my: 2, fontSize: 14 }}>
               ログインしてご注文を開始してください
             </Typography>
             
@@ -55,6 +60,7 @@ const LoginPage = () => {
               formFields={{
                 signIn: {
                   username: {
+                    label: 'メールアドレス',
                     placeholder: 'メールアドレス',
                   },
                   password: {

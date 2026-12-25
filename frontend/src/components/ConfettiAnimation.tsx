@@ -85,7 +85,7 @@ const ConfettiAnimation = ({ open, onClose }: ConfettiAnimationProps) => {
                   ref={playerRef}
                   icon={confettiAnimation}
                   size={120}
-                  colorize="#81C784"
+                  colorize="#de3518"
                 />
               </motion.div>
               

@@ -20,9 +20,9 @@ const LoadingScreen = () => {
       >
         <Box sx={{ mb: 3, textAlign: 'center' }}>
           <Typography variant="h4" component="h1" gutterBottom>
-            🍺 Bar
+            <span className="bistro-brand">SF BAR<i>!</i></span>
           </Typography>
-          <CircularProgress size={60} thickness={4} />
+          <CircularProgress size={32} color="secondary" thickness={4} />
         </Box>
       </motion.div>
     </Box>

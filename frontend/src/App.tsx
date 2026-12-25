@@ -17,6 +17,7 @@ import PWAInstallPrompt from './components/PWAInstallPrompt';
 
 // Design Tokens and Viewport Utilities
 import './styles/design-tokens.css';
+import './styles/bistro.css';
 import { bindVisualViewport, debugViewport } from './utils/viewport';
 
 Amplify.configure(amplifyConfig);
@@ -33,32 +34,28 @@ const queryClient = new QueryClient({
 const theme = createTheme({
   palette: {
     mode: 'light',
-    primary: {
-      main: '#81C784',     // Soft green
-      light: '#A5D6A7',
-      dark: '#66BB6A',
-    },
-    secondary: {
-      main: '#90CAF9',     // Soft blue
-      light: '#BBDEFB',
-      dark: '#64B5F6',
-    },
-    background: {
-      default: '#F8F9FA',  // Very light gray
-      paper: '#FFFFFF',
-    },
-    success: {
-      main: '#A5D6A7',     // Soft green
-    },
-    warning: {
-      main: '#FFCC80',     // Soft orange
-    },
-    error: {
-      main: '#FFAB91',     // Soft coral
-    },
-    info: {
-      main: '#90CAF9',     // Soft blue
-    },
+    primary: { main: '#123798', light: '#3459b4', dark: '#0c286e', contrastText: '#fff9df' },
+    secondary: { main: '#cf3219', contrastText: '#fff' },
+    text: { primary: '#123798', secondary: '#43558d' },
+    background: { default: '#fff9df', paper: '#fffdf2' },
+    divider: '#12379840',
+    success: { main: '#226148' },
+    warning: { main: '#af380f', light: '#ffefcf', dark: '#8e280c' },
+    error: { main: '#c83218' },
+    info: { main: '#3656aa' },
+  },
+  components: {
+    MuiButton: { defaultProps: { disableElevation: true }, styleOverrides: { root: { borderRadius: 24 } } },
+    MuiDialog: { styleOverrides: {
+      paper: { background: '#fff9df', borderRadius: 24 },
+      container: { '@media (max-width:600px)': {
+        alignItems: 'flex-end',
+        '& .MuiDialog-paper': { width: '100%', maxWidth: '100%', maxHeight: '90dvh', margin: 0,
+          paddingBottom: 'var(--safe-bottom)', borderRadius: '24px 24px 0 0' },
+      } },
+    } },
+    MuiDialogActions: { styleOverrides: { root: { padding: '12px 20px 20px' } } },
+    MuiCard: { styleOverrides: { root: { border: '1px solid #12379850', boxShadow: 'none' } } },
   },
   typography: {
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif',
@@ -230,10 +227,12 @@ function App() {
         <Toaster
           position="top-center"
           toastOptions={{
-            duration: 4000,
+            duration: 2400,
             style: {
-              background: theme.palette.background.paper,
-              color: theme.palette.text.primary,
+              background: theme.palette.primary.main,
+              color: theme.palette.primary.contrastText,
+              borderRadius: '24px',
+              marginTop: 'var(--safe-top)',
             },
           }}
         />

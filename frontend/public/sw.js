@@ -1,10 +1,8 @@
 // Service Worker for Bar Order System PWA
-const CACHE_NAME = 'bar-order-v1';
+const CACHE_NAME = 'bar-order-v2-bistro';
 const CACHE_URLS = [
   '/',
   '/index.html',
-  '/static/js/bundle.js',
-  '/static/css/main.css',
   '/manifest.json'
 ];
 
@@ -30,7 +28,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
+          if (cacheName.startsWith('bar-order-') && cacheName !== CACHE_NAME) {
             console.log('Service Worker: Deleting old cache', cacheName);
             return caches.delete(cacheName);
           }
