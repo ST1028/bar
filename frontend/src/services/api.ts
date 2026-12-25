@@ -13,40 +13,9 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(async (config) => {
   try {
-    console.log('🔐 Getting auth session for API call...');
     const session = await fetchAuthSession();
-    console.log('📋 Session details:', session);
-    
-    if (session.tokens?.idToken) {
-      console.log('✅ ID token found, adding to request');
-      const tokenString = session.tokens.idToken.toString();
-      const payload = JSON.parse(atob(tokenString.split('.')[1]));
-      
-      console.log('🎫 ID Token details:', {
-        token: tokenString.substring(0, 50) + '...',
-        payload,
-        aud: payload.aud,
-        iss: payload.iss,
-        token_use: payload.token_use,
-        exp: new Date(payload.exp * 1000).toISOString()
-      });
-      
-      // Check if token is expired
-      if (payload.exp * 1000 < Date.now()) {
-        console.error('❌ Token is expired!', {
-          expired_at: new Date(payload.exp * 1000).toISOString(),
-          current_time: new Date().toISOString()
-        });
-      }
-      
-      config.headers.Authorization = `Bearer ${tokenString}`;
-    } else if (session.tokens?.accessToken) {
-      console.log('✅ Access token found (fallback), adding to request');
-      const tokenString = session.tokens.accessToken.toString();
-      config.headers.Authorization = `Bearer ${tokenString}`;
-    } else {
-      console.warn('⚠️ No auth token found in session');
-    }
+    const token = session.tokens?.idToken ?? session.tokens?.accessToken;
+    if (token) config.headers.Authorization = 'Bearer ' + token.toString();
   } catch (error) {
     console.error('❌ Failed to get auth session:', error);
   }
@@ -64,9 +33,9 @@ apiClient.interceptors.response.use(
 );
 
 export const menuAPI = {
-  getMenus: async (): Promise<MenuCategory[]> => {
-    const response = await apiClient.get<{ categories: MenuCategory[] }>('/menus');
-    return response.data.categories;
+  getMenus: async () => {
+    const response = await apiClient.get<{ categories: MenuCategory[]; blends: Blend[] | null }>('/menus');
+    return response.data;
   },
   
   getMenuItems: async (): Promise<MenuItem[]> => {
@@ -103,8 +72,8 @@ export const menuAPI = {
       return response.data.category;
     } catch (error) {
       console.error('❌ Category creation failed:', error);
-      if (error instanceof Error && 'response' in error) {
-        const axiosError = error as any;
+      if (axios.isAxiosError(error)) {
+        const axiosError = error;
         console.error('📋 Error details:', {
           status: axiosError.response?.status,
           statusText: axiosError.response?.statusText,
@@ -126,8 +95,8 @@ export const menuAPI = {
       return response.data.category;
     } catch (error) {
       console.error('❌ Category update failed:', error);
-      if (error instanceof Error && 'response' in error) {
-        const axiosError = error as any;
+      if (axios.isAxiosError(error)) {
+        const axiosError = error;
         console.error('📋 Error details:', {
           status: axiosError.response?.status,
           statusText: axiosError.response?.statusText,

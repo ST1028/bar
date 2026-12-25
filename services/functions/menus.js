@@ -7,8 +7,6 @@ const {
 const TABLE_NAME = process.env.TABLE_NAME;
 
 exports.handler = async (event) => {
-  console.log('Event:', JSON.stringify(event, null, 2));
-
   try {
     // Handle CORS preflight
     if (event.httpMethod === 'OPTIONS') {
@@ -75,7 +73,29 @@ const getMenus = async () => {
     .filter(category => category.isActive)
     .sort((a, b) => a.order - b.order);
 
-    return response(200, { categories: menusByCategory });
+    // Customers need only active choices referenced by the visible menu.
+    const referenced = new Set(menusByCategory.flatMap(category =>
+      category.items.flatMap(item => item.availableBlends)
+    ));
+    let blends = [];
+    if (referenced.size) {
+      try {
+        const rows = await queryItems(TABLE_NAME, {
+          expression: '#pk = :pk AND begins_with(#sk, :sk)',
+          names: { '#pk': 'pk', '#sk': 'sk' },
+          values: { ':pk': 'TENANT#PUBLIC', ':sk': 'BLEND#' },
+        });
+        blends = rows
+          .filter(row => referenced.has(row.blendId) && row.isActive !== false)
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .map(({ blendId, name, description }) => ({ id: blendId, name, description, isActive: true }));
+      } catch (error) {
+        console.error('Menu blend lookup failed:', error.name);
+        // Allow other drinks to remain available during a transient read failure.
+        blends = null;
+      }
+    }
+    return response(200, { categories: menusByCategory, blends });
   } catch (error) {
     console.error('Error getting menus:', error);
     throw error;

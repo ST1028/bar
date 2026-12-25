@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Add, Close } from '@mui/icons-material';
 import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { menuAPI, blendAPI } from '../services/api';
+import { menuAPI } from '../services/api';
 import { useCartStore } from '../stores/cart';
 import { useAuthStore } from '../stores/auth';
 import type { MenuItem, Blend } from '../types';
@@ -31,13 +31,12 @@ export default function OrderPage() {
   const [detail, setDetail] = useState<MenuItem | null>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const addItem = useCartStore(state => state.addItem);
-  const { data: categories = [], isLoading, error } = useQuery({ queryKey: ['menus'], queryFn: menuAPI.getMenus });
-  const blends = useQuery({ queryKey: ['blends'], queryFn: blendAPI.getBlends });
+  const { data: menu, isLoading, refetch, isFetching } = useQuery({ queryKey: ['menus'], queryFn: menuAPI.getMenus });
 
   if (isLoading) return <LoadingSkeleton />;
-  if (error) return <ErrorMessage message="メニューの読み込みに失敗しました" />;
+  if (!menu) return <ErrorMessage message="メニューの読み込みに失敗しました" />;
 
-  const groups = categories.filter(c => c.items?.length);
+  const groups = menu.categories.filter(c => c.items?.length);
   const all = groups.flatMap(group => (group.items || []).map(item => ({ group, item })));
   const wine = all.find(({ item }) => /赤ワイン|ワイン.*赤|red wine/i.test(item.name))?.item;
   const term = query.normalize('NFKC').toLowerCase().trim();
@@ -55,7 +54,7 @@ export default function OrderPage() {
   }
 
   function options(item: MenuItem) {
-    return blends.data?.filter(b => b.isActive && item.availableBlends?.includes(b.id)) || [];
+    return menu?.blends?.filter(b => b.isActive && item.availableBlends?.includes(b.id)) || [];
   }
 
   function add(item: MenuItem, quantity = 1, remarks = '', blend?: Blend) {
@@ -68,14 +67,7 @@ export default function OrderPage() {
   }
 
   function choose(item: MenuItem, quick = false) {
-    if (item.availableBlends?.length && !blends.data) {
-      if (blends.isError) {
-        toast.error('ブレンドを再取得します。もう一度お試しください');
-        void blends.refetch();
-      } else toast('ブレンドを読み込んでいます');
-      return;
-    }
-    if (quick && !item.isRemarksRequired && !options(item).length) add(item);
+    if (quick && !item.isRemarksRequired && !item.availableBlends?.length) add(item);
     else setDetail(item);
   }
 
@@ -117,7 +109,7 @@ export default function OrderPage() {
             onDetail={() => choose(item)} onAdd={() => choose(item, true)} />)}
       </div>
       {!list.length && <p>{favoritesOnly ? 'ハートをタップすると、ここにドリンクが保存されます。' : '該当するドリンクがありません。'}</p>}
-      {detail && <DrinkDialog item={detail} blends={options(detail)} onClose={() => setDetail(null)} onAdd={add} />}
+      {detail && <DrinkDialog item={detail} blends={options(detail)} onRetry={() => void refetch()} loading={isFetching} onClose={() => setDetail(null)} onAdd={add} />}
     </main>
   );
 }

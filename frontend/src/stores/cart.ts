@@ -1,14 +1,17 @@
 import { create } from 'zustand';
 import type { CartItem } from '../types';
 
+export type CartLine = CartItem & { lineId: number };
+let nextLine = 0;
+
 interface CartState {
-  items: CartItem[];
+  items: CartLine[];
   selectedPatronId: string | null;
   onItemAdded?: () => void;
   addItem: (item: CartItem) => void;
-  removeItem: (menuId: string) => void;
-  updateQuantity: (menuId: string, quantity: number) => void;
-  updateRemarks: (menuId: string, remarks: string) => void;
+  removeItem: (lineId: number) => void;
+  updateQuantity: (lineId: number, quantity: number) => void;
+  updateRemarks: (lineId: number, remarks: string) => void;
   clearCart: () => void;
   setSelectedPatronId: (patronId: string | null) => void;
   setOnItemAdded: (callback: () => void) => void;
@@ -24,15 +27,17 @@ export const useCartStore = create<CartState>((set, get) => ({
   addItem: (newItem) =>
     set((state) => {
       const existingItemIndex = state.items.findIndex(
-        (item) => item.menuId === newItem.menuId
+        (item) => item.menuId === newItem.menuId && item.blendId === newItem.blendId &&
+          (item.remarks || '') === (newItem.remarks || '')
       );
       
       let updatedItems;
       if (existingItemIndex >= 0) {
         updatedItems = [...state.items];
-        updatedItems[existingItemIndex].quantity += newItem.quantity;
+        const existing = state.items[existingItemIndex];
+        updatedItems[existingItemIndex] = { ...existing, quantity: existing.quantity + newItem.quantity };
       } else {
-        updatedItems = [...state.items, newItem];
+        updatedItems = [...state.items, { ...newItem, lineId: ++nextLine }];
       }
       
       // Trigger animation callback if set
@@ -43,22 +48,22 @@ export const useCartStore = create<CartState>((set, get) => ({
       return { items: updatedItems };
     }),
   
-  removeItem: (menuId) =>
+  removeItem: (lineId) =>
     set((state) => ({
-      items: state.items.filter((item) => item.menuId !== menuId),
+      items: state.items.filter((item) => item.lineId !== lineId),
     })),
   
-  updateQuantity: (menuId, quantity) =>
+  updateQuantity: (lineId, quantity) =>
     set((state) => ({
       items: state.items.map((item) =>
-        item.menuId === menuId ? { ...item, quantity } : item
+        item.lineId === lineId ? { ...item, quantity } : item
       ),
     })),
   
-  updateRemarks: (menuId, remarks) =>
+  updateRemarks: (lineId, remarks) =>
     set((state) => ({
       items: state.items.map((item) =>
-        item.menuId === menuId ? { ...item, remarks } : item
+        item.lineId === lineId ? { ...item, remarks } : item
       ),
     })),
   

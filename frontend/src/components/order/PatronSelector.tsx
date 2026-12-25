@@ -21,10 +21,11 @@ import { getAvatarUrl } from '../../utils/avatar';
 interface PatronSelectorProps {
   open: boolean;
   onClose: () => void;
+  onCreate: () => void;
   patrons: Patron[];
 }
 
-const PatronSelector = ({ open, onClose, patrons }: PatronSelectorProps) => {
+const PatronSelector = ({ open, onClose, onCreate, patrons }: PatronSelectorProps) => {
   const { setSelectedPatronId, selectedPatronId } = useCartStore();
 
   const handleSelectPatron = (patronId: string) => {
@@ -41,11 +42,7 @@ const PatronSelector = ({ open, onClose, patrons }: PatronSelectorProps) => {
             <Button
               variant="contained"
               startIcon={<PersonAdd />}
-              onClick={() => {
-                onClose();
-                // Navigate to patron management page
-                window.location.href = '/patrons';
-              }}
+              onClick={onCreate}
             >
               注文者を追加
             </Button>

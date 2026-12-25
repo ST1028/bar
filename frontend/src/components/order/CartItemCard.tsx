@@ -6,11 +6,11 @@ import { Player } from '@lordicon/react';
 
 import trashAnimation from '../../icons/wired-outline-185-trash-bin-hover-empty.json';
 
-import type { CartItem } from '../../types';
+import type { CartLine } from '../../stores/cart';
 import { useCartStore } from '../../stores/cart';
 
 interface CartItemCardProps {
-  item: CartItem;
+  item: CartLine;
 }
 
 const CartItemCard = ({ item }: CartItemCardProps) => {
@@ -42,12 +42,13 @@ const CartItemCard = ({ item }: CartItemCardProps) => {
           </Typography>
           <IconButton
             size="small"
+            aria-label="商品を削除"
             color="error"
             onClick={() => {
               if (deleteIconRef.current) {
                 deleteIconRef.current.playFromBeginning();
               }
-              removeItem(item.menuId);
+              removeItem(item.lineId);
             }}
           >
             <Player
@@ -66,7 +67,8 @@ const CartItemCard = ({ item }: CartItemCardProps) => {
             </Typography>
             <ButtonGroup size="small" variant="outlined">
               <Button
-                onClick={() => updateQuantity(item.menuId, Math.max(1, item.quantity - 1))}
+                aria-label="数量を減らす"
+                onClick={() => updateQuantity(item.lineId, Math.max(1, item.quantity - 1))}
                 disabled={item.quantity <= 1}
                 sx={{ minWidth: '32px', padding: '4px' }}
               >
@@ -86,7 +88,8 @@ const CartItemCard = ({ item }: CartItemCardProps) => {
                 {item.quantity}
               </Button>
               <Button
-                onClick={() => updateQuantity(item.menuId, item.quantity + 1)}
+                aria-label="数量を増やす"
+                onClick={() => updateQuantity(item.lineId, item.quantity + 1)}
                 sx={{ minWidth: '32px', padding: '4px' }}
               >
                 <Add fontSize="small" />
@@ -114,7 +117,7 @@ const CartItemCard = ({ item }: CartItemCardProps) => {
           fullWidth
           size="small"
           value={item.remarks || ''}
-          onChange={(e) => updateRemarks(item.menuId, e.target.value)}
+          onChange={(e) => updateRemarks(item.lineId, e.target.value)}
           placeholder="氷少なめ、レモン多めなど"
           variant="outlined"
         />

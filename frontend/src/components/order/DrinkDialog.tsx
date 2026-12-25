@@ -7,16 +7,19 @@ import { DrinkImage } from './DrinkCard';
 interface Props {
   item: MenuItem;
   blends: Blend[];
+  onRetry: () => void;
+  loading: boolean;
   onClose: () => void;
   onAdd: (item: MenuItem, quantity: number, remarks: string, blend?: Blend) => void;
 }
 
-export default function DrinkDialog({ item, blends, onClose, onAdd }: Props) {
+export default function DrinkDialog({ item, blends, loading, onRetry, onClose, onAdd }: Props) {
   const [quantity, setQuantity] = useState(1);
   const [remarks, setRemarks] = useState('');
   const [blendId, setBlendId] = useState('');
   const selected = blends.find(b => b.id === blendId);
-  const incomplete = (item.isRemarksRequired && !remarks.trim()) || (blends.length > 0 && !selected);
+  const unavailable = !!item.availableBlends?.length && !blends.length;
+  const incomplete = unavailable || (item.isRemarksRequired && !remarks.trim()) || (blends.length > 0 && !selected);
 
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="xs" aria-labelledby="drink-title">
@@ -26,6 +29,12 @@ export default function DrinkDialog({ item, blends, onClose, onAdd }: Props) {
         <DialogTitle id="drink-title" sx={{ px: 0, pb: 0 }}>{item.name}</DialogTitle>
         {item.description && item.description !== 'NULL' &&
           <p>{item.description.replace(/\\r\\n|\\n/g, '\n')}</p>}
+        {unavailable && (
+          <div role="alert">
+            割り方を取得できませんでした。
+            <Button disabled={loading} onClick={onRetry}>{loading ? '読み込み中…' : '再読み込み'}</Button>
+          </div>
+        )}
         {blends.length > 0 && (
           <TextField select fullWidth required label="ブレンド選択" margin="normal" value={blendId}
             onChange={e => setBlendId(e.target.value)}>

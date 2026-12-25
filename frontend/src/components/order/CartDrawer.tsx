@@ -105,7 +105,7 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
           <Typography variant="h6" sx={{ flexGrow: 1 }}>
             カート ({items.length}品目)
           </Typography>
-          <IconButton 
+          <IconButton aria-label="カートを閉じる"
             onClick={onClose}
             sx={{ 
               minWidth: 44, 
@@ -227,7 +227,7 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
               <List sx={{ p: 0 }}>
                 {items.map((item, index) => (
                   <motion.div
-                    key={item.menuId}
+                    key={item.lineId}
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -20 }}

@@ -1,5 +1,5 @@
 // Service Worker for Bar Order System PWA
-const CACHE_NAME = 'bar-order-v2-bistro';
+const CACHE_NAME = 'bar-order-v3-blends';
 const CACHE_URLS = [
   '/',
   '/index.html',
@@ -17,7 +17,7 @@ self.addEventListener('install', (event) => {
       })
       .catch((error) => {
         console.log('Service Worker: Caching failed', error);
-      })
+      }).then(() => self.skipWaiting())
   );
 });
 
@@ -42,6 +42,13 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   // Skip cross-origin requests
   if (!event.request.url.startsWith(self.location.origin)) {
+    return;
+  }
+
+  // Check for new releases on every navigation; retain an offline shell.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(event.request, { cache: 'no-cache' })
+      .catch(() => caches.match('/index.html')));
     return;
   }
 
