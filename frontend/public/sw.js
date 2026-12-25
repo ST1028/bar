@@ -1,5 +1,5 @@
 // Service Worker for Bar Order System PWA
-const CACHE_NAME = 'bar-order-v3-blends';
+const CACHE_NAME = 'bar-order-v4-portraits';
 const CACHE_URLS = [
   '/',
   '/index.html',

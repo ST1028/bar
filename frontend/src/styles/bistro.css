@@ -85,7 +85,7 @@
   margin: 9px 0 14px;
 }
 .wine-info span { font-size: clamp(12px,3vw,17px); max-width: 44%; }
-.bistro .add-drink, .bistro .heart {
+.bistro .add-drink {
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -146,8 +146,6 @@
 .drink-info strong { font-size: 15px; font-weight: 600; margin: 10px 0 4px; overflow-wrap: anywhere; }
 .drink-info span { font: italic 16px/1.25 var(--display); color: #43558d; overflow-wrap: anywhere; }
 .drink-info small { color: #b83117; }
-.drink .heart { position: absolute; top: 21px; right: 10%; color: var(--blue); background: var(--cream); }
-.heart[aria-pressed=true] { color: var(--red); }
 .drink-price { display: flex; align-items: center; justify-content: center; gap: 14px; font: italic bold 19px var(--display); margin-top: 8px; }
 .drink-detail > img, .drink-detail .drink-placeholder { display: block; margin: auto; width: min(100%, 30dvh); aspect-ratio: 1; object-fit: cover; border-radius: 50% 50% 12px 12px; }
 .drink-detail .drink-placeholder { display: grid; }
@@ -180,7 +178,6 @@
 }
 @media(min-width: 940px) {
   .drink-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
-  .drink .heart { right: 16%; top: 10%; }
 }
 .bistro-login .bistro-brand { font-size: clamp(34px,11vw,58px); line-height: .9; margin-left: 9%; text-align: left; }
 .bistro-login .amplify-button--primary { background: var(--blue); border-radius: 26px; }

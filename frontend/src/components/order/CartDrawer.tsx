@@ -7,7 +7,6 @@ import {
   Divider,
   Button,
   IconButton,
-  Avatar,
 } from '@mui/material';
 import { Close, ShoppingCart } from '@mui/icons-material';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
@@ -17,7 +16,7 @@ import type { CartItem } from '../../types';
 import type { AxiosError } from 'axios';
 import { useCartStore } from '../../stores/cart';
 import { orderAPI, patronAPI } from '../../services/api';
-import { getAvatarUrl } from '../../utils/avatar';
+import PatronAvatar from '../PatronAvatar';
 import CartItemCard from './CartItemCard';
 
 interface CartDrawerProps {
@@ -131,15 +130,7 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
             }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <Avatar 
-                    src={getAvatarUrl(selectedPatron.id)}
-                    alt={selectedPatron.name}
-                    sx={{ 
-                      width: 48, 
-                      height: 48,
-                      border: '2px solid white'
-                    }}
-                  />
+                  <PatronAvatar id={selectedPatron.id} size={52} />
                   <Box>
                     <Typography variant="caption" sx={{ display: 'block' }}>
                       注文者

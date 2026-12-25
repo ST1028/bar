@@ -1,18 +1,8 @@
-/**
- * 注文者IDから一意のアバターアイコンURLを生成する
- * 同じIDに対して常に同じアイコンを返す
- */
+// Keep the portrait stable across name edits, sorting and sign-ins.
 export const getAvatarUrl = (patronId: string): string => {
-  // 文字列のハッシュ値を計算して1-5の範囲にマップ
   let hash = 0;
-  for (let i = 0; i < patronId.length; i++) {
-    const char = patronId.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash; // 32bit integer conversion
+  for (const char of patronId) {
+    hash = (31 * hash + char.charCodeAt(0)) | 0;
   }
-  
-  // 絶対値を取って1-5の範囲にマップ
-  const avatarNumber = (Math.abs(hash) % 5) + 1;
-  
-  return `https://main.d10u60uumh5xr0.amplifyapp.com/icon/avatar_${avatarNumber}.jpeg`;
+  return `/bistro/portraits/${Math.abs(hash) % 16}.webp`;
 };

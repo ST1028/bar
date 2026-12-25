@@ -9,14 +9,13 @@ import {
   ListItemIcon,
   Button,
   Box,
-  Avatar,
 } from '@mui/material';
 import { PersonAdd } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 
 import type { Patron } from '../../types';
 import { useCartStore } from '../../stores/cart';
-import { getAvatarUrl } from '../../utils/avatar';
+import PatronAvatar from '../PatronAvatar';
 
 interface PatronSelectorProps {
   open: boolean;
@@ -62,7 +61,8 @@ const PatronSelector = ({ open, onClose, onCreate, patrons }: PatronSelectorProp
                     selected={selectedPatronId === patron.id}
                     sx={{
                       '&.Mui-selected': {
-                        bgcolor: 'primary.light',
+                        bgcolor: 'primary.main',
+                        '& .MuiListItemText-secondary': { color: 'inherit' },
                         color: 'primary.contrastText',
                         '&:hover': {
                           bgcolor: 'primary.main',
@@ -71,15 +71,7 @@ const PatronSelector = ({ open, onClose, onCreate, patrons }: PatronSelectorProp
                     }}
                   >
                     <ListItemIcon>
-                      <Avatar 
-                        src={getAvatarUrl(patron.id)}
-                        alt={patron.name}
-                        sx={{ 
-                          width: 40, 
-                          height: 40,
-                          border: selectedPatronId === patron.id ? '2px solid white' : '2px solid transparent'
-                        }}
-                      />
+                      <PatronAvatar id={patron.id} size={44} />
                     </ListItemIcon>
                     <ListItemText
                       primary={patron.name}

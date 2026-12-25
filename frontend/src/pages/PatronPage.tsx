@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import {
   Container,
   Box,
@@ -6,9 +6,8 @@ import {
   List,
   ListItem,
   ListItemText,
-  ListItemSecondaryAction,
+  ListItemAvatar,
   IconButton,
-  Fab,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -19,23 +18,20 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { Player } from '@lordicon/react';
+import { Add, EditOutlined } from '@mui/icons-material';
+import PatronAvatar from '../components/PatronAvatar';
+import type { AxiosError } from 'axios';
 
 import { patronAPI } from '../services/api';
 import type { Patron } from '../types';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
-import avatarPlusAnimation from '../icons/wired-outline-307-avatar-icon-calm-plus-hover-click.json';
-import editAnimation from '../icons/wired-outline-35-edit-hover-line.json';
 
 const PatronPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPatron, setEditingPatron] = useState<Patron | null>(null);
   const [patronName, setPatronName] = useState('');
   const queryClient = useQueryClient();
-  const fabIconRef = useRef<Player>(null);
-  const emptyStateIconRef = useRef<Player>(null);
-  const editIconRefs = useRef<Record<string, Player | null>>({});
 
   const { data: patrons, isLoading, error } = useQuery({
     queryKey: ['patrons'],
@@ -49,7 +45,7 @@ const PatronPage = () => {
       queryClient.invalidateQueries({ queryKey: ['patrons'] });
       handleCloseDialog();
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<{ message?: string }>) => {
       toast.error(error.response?.data?.message || '注文者の追加に失敗しました');
     },
   });
@@ -62,7 +58,7 @@ const PatronPage = () => {
       queryClient.invalidateQueries({ queryKey: ['patrons'] });
       handleCloseDialog();
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<{ message?: string }>) => {
       toast.error(error.response?.data?.message || '注文者名の更新に失敗しました');
     },
   });
@@ -74,13 +70,6 @@ const PatronPage = () => {
     } else {
       setEditingPatron(null);
       setPatronName('');
-      // Trigger animation when opening add dialog
-      if (fabIconRef.current) {
-        fabIconRef.current.playFromBeginning();
-      }
-      if (emptyStateIconRef.current) {
-        emptyStateIconRef.current.playFromBeginning();
-      }
     }
     setDialogOpen(true);
   };
@@ -114,112 +103,53 @@ const PatronPage = () => {
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.3 }}
     >
-      <Box sx={{ mt: 8, mb: 2 }}>
-        <Container maxWidth="lg">
-          <Typography variant="h5" gutterBottom sx={{ mb: 3, fontWeight: 600 }}>
-            注文者管理
-          </Typography>
-
-          {!patrons || patrons.length === 0 ? (
-            <Box sx={{ textAlign: 'center', py: 6 }}>
-              <Player
-                ref={emptyStateIconRef}
-                icon={avatarPlusAnimation}
-                size={64}
-                colorize="#9e9e9e"
-              />
-              <Typography variant="h6" color="text.secondary" gutterBottom>
-                注文者がいません
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                最初の注文者を追加してください
-              </Typography>
-              <Button
-                variant="contained"
-                startIcon={
-                  <Player
-                    icon={avatarPlusAnimation}
-                    size={20}
-                    colorize="#ffffff"
-                  />
-                }
-                onClick={() => handleOpenDialog()}
-                size="large"
-              >
-                注文者を追加
-              </Button>
+      <Container maxWidth="sm" sx={{ pt: 2 }}>
+        <Box className="menu-heading">
+          <h1>Les amis</h1>
+          <span>注文者&emsp;{patrons?.length ?? 0}名</span>
+        </Box>
+        {!patrons?.length ? (
+          <Box sx={{ textAlign: 'center', py: 4 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+              {['a', 'b', 'c'].map(id => <PatronAvatar key={id} id={id} size={64} />)}
             </Box>
-          ) : (
-            <List sx={{ bgcolor: 'background.paper', borderRadius: 2 }}>
-              <AnimatePresence>
-                {patrons.map((patron, index) => (
-                  <motion.div
-                    key={patron.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 20 }}
-                    transition={{ delay: index * 0.1, duration: 0.3 }}
-                  >
-                    <ListItem>
-                      <ListItemText
-                        primary={patron.name}
-                        secondary={`登録日: ${new Date(patron.createdAt).toLocaleDateString('ja-JP')}`}
-                      />
-                      <ListItemSecondaryAction>
-                        <IconButton
-                          edge="end"
-                          onClick={() => {
-                            if (editIconRefs.current[patron.id]) {
-                              editIconRefs.current[patron.id]?.playFromBeginning();
-                            }
-                            handleOpenDialog(patron);
-                          }}
-                        >
-                          <Player
-                            ref={(ref) => {
-                              if (ref) editIconRefs.current[patron.id] = ref;
-                            }}
-                            icon={editAnimation}
-                            size={20}
-                            colorize="#666666"
-                          />
-                        </IconButton>
-                      </ListItemSecondaryAction>
-                    </ListItem>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </List>
-          )}
-
-          <motion.div
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.5, duration: 0.3, type: 'spring', stiffness: 260, damping: 20 }}
-          >
-            <Fab
-              color="primary"
-              aria-label="add patron"
-              sx={{
-                position: 'fixed',
-                bottom: 80,
-                right: 16,
-              }}
-              onClick={() => handleOpenDialog()}
-            >
-              <Player
-                ref={fabIconRef}
-                icon={avatarPlusAnimation}
-                size={24}
-                colorize="#ffffff"
-              />
-            </Fab>
-          </motion.div>
-        </Container>
-      </Box>
+            <Typography>最初の注文者を追加してください</Typography>
+          </Box>
+        ) : (
+          <List disablePadding>
+            <AnimatePresence>
+              {patrons.map((patron, index) => (
+                <ListItem key={patron.id} component={motion.li}
+                  initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(index * 0.04, 0.24) }}
+                  sx={{ borderBottom: '1px solid', borderColor: 'divider', px: 0.5, py: 1.5 }}
+                  secondaryAction={
+                    <IconButton aria-label={patron.name + 'を編集'} onClick={() => handleOpenDialog(patron)} color="primary">
+                      <EditOutlined fontSize="small" />
+                    </IconButton>
+                  }>
+                  <ListItemAvatar sx={{ minWidth: 68 }}>
+                    <PatronAvatar id={patron.id} size={58} />
+                  </ListItemAvatar>
+                  <ListItemText
+                    primary={patron.name}
+                    primaryTypographyProps={{ fontWeight: 600, sx: { overflowWrap: 'anywhere' } }}
+                    secondary={`登録日 ${new Date(patron.createdAt).toLocaleDateString('ja-JP')}`}
+                  />
+                </ListItem>
+              ))}
+            </AnimatePresence>
+          </List>
+        )}
+        <Button variant="contained" fullWidth startIcon={<Add />} sx={{ my: 3 }}
+          onClick={() => handleOpenDialog()}>
+          注文者を追加
+        </Button>
+      </Container>
 
       <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
         <DialogTitle>
+          {editingPatron && <PatronAvatar id={editingPatron.id} />}
           {editingPatron ? '注文者名を編集' : '新しい注文者を追加'}
         </DialogTitle>
         <DialogContent>

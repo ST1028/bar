@@ -1,3 +1,4 @@
+import PatronAvatar from '../components/PatronAvatar';
 import { useState, useMemo } from 'react';
 import {
   Container,
@@ -169,9 +170,12 @@ const HistoryPage = () => {
                       <CardContent sx={{ pb: 2 }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
                           <Box>
-                            <Typography variant="h6" component="h3">
-                              {patronGroup.patronName}
-                            </Typography>
+                            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                              <PatronAvatar id={patronGroup.patronId} size={40} />
+                              <Typography variant="h6" component="h3" sx={{ overflowWrap: 'anywhere' }}>
+                                {patronGroup.patronName}
+                              </Typography>
+                            </Box>
                             <Typography variant="body2" color="text.secondary">
                               最新注文: {new Date(patronGroup.latestOrderDate).toLocaleString('ja-JP')}
                             </Typography>
@@ -204,7 +208,7 @@ const HistoryPage = () => {
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                   <Chip
                                     label={getStatusText(order.status)}
-                                    color={getStatusColor(order.status) as any}
+                                    color={getStatusColor(order.status)}
                                     size="small"
                                   />
                                   <Typography variant="body2" fontWeight={600}>

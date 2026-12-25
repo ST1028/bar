@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { menuAPI } from '../services/api';
 import { useCartStore } from '../stores/cart';
-import { useAuthStore } from '../stores/auth';
 import type { MenuItem, Blend } from '../types';
 import DrinkCard from '../components/order/DrinkCard';
 import DrinkDialog from '../components/order/DrinkDialog';
@@ -13,19 +12,9 @@ import { drinkArt } from '../components/order/drinks';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 
-function savedFavorites(key: string): string[] {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) || '[]');
-    return Array.isArray(saved) ? saved : [];
-  } catch { return []; }
-}
-
 export default function OrderPage() {
   const [params, setParams] = useSearchParams();
   const searching = params.has('search');
-  const favoritesOnly = params.has('favorites');
-  const favoriteKey = 'sfbar.favorites.' + useAuthStore(state => state.user?.sub);
-  const [favorites, setFavorites] = useState(() => savedFavorites(favoriteKey));
   const [category, setCategory] = useState('');
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState<MenuItem | null>(null);
@@ -41,17 +30,10 @@ export default function OrderPage() {
   const wine = all.find(({ item }) => /赤ワイン|ワイン.*赤|red wine/i.test(item.name))?.item;
   const term = query.normalize('NFKC').toLowerCase().trim();
   const list = all.filter(({ group, item }) => {
-    if (favoritesOnly) return favorites.includes(item.id);
     if (searching) return [group.name, group.nameEn, item.name, drinkArt(item).english, item.description]
       .join(' ').normalize('NFKC').toLowerCase().includes(term);
     return !category || category === group.id;
   });
-
-  function toggle(id: string) {
-    const next = favorites.includes(id) ? favorites.filter(value => value !== id) : [...favorites, id];
-    setFavorites(next);
-    try { localStorage.setItem(favoriteKey, JSON.stringify(next)); } catch { /* session only */ }
-  }
 
   function options(item: MenuItem) {
     return menu?.blends?.filter(b => b.isActive && item.availableBlends?.includes(b.id)) || [];
@@ -78,7 +60,7 @@ export default function OrderPage() {
           value={query} onChange={e => setQuery(e.target.value)} autoFocus />
         <button aria-label="検索を閉じる" onClick={() => setParams({})}><Close /></button>
       </div>}
-      {!searching && !favoritesOnly && <>
+      {!searching && <>
         <section className="wine-cover">
           {wine ? <>
             <button className="wine-info" onClick={() => choose(wine)}>
@@ -99,16 +81,15 @@ export default function OrderPage() {
         </div>
       </>}
       <div className="menu-heading">
-        <h1>{favoritesOnly ? 'お気に入り' : searching ? '検索結果' : 'La Carte'}</h1>
+        <h1>{searching ? '検索結果' : 'La Carte'}</h1>
         <span>{list.length} 品</span>
       </div>
       <div className="drink-grid">
         {list.map(({ item, group }) =>
           <DrinkCard key={item.id} item={item} category={group.nameEn || group.name}
-            favorite={favorites.includes(item.id)} onFavorite={() => toggle(item.id)}
             onDetail={() => choose(item)} onAdd={() => choose(item, true)} />)}
       </div>
-      {!list.length && <p>{favoritesOnly ? 'ハートをタップすると、ここにドリンクが保存されます。' : '該当するドリンクがありません。'}</p>}
+      {!list.length && <p>該当するドリンクがありません。</p>}
       {detail && <DrinkDialog item={detail} blends={options(detail)} onRetry={() => void refetch()} loading={isFetching} onClose={() => setDetail(null)} onAdd={add} />}
     </main>
   );
