@@ -33,6 +33,7 @@ export interface Blend {
 }
 
 export interface Patron {
+  portrait?: number | null;
   id: string;
   name: string;
   createdAt: string;

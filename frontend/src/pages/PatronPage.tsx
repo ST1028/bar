@@ -19,6 +19,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { Add, EditOutlined } from '@mui/icons-material';
+import PortraitPicker from '../components/PortraitPicker';
 import PatronAvatar from '../components/PatronAvatar';
 import type { AxiosError } from 'axios';
 
@@ -31,6 +32,7 @@ const PatronPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPatron, setEditingPatron] = useState<Patron | null>(null);
   const [patronName, setPatronName] = useState('');
+  const [portrait, setPortrait] = useState<number | null>(null);
   const queryClient = useQueryClient();
 
   const { data: patrons, isLoading, error } = useQuery({
@@ -38,59 +40,36 @@ const PatronPage = () => {
     queryFn: patronAPI.getPatrons,
   });
 
-  const createPatronMutation = useMutation({
-    mutationFn: patronAPI.createPatron,
-    onSuccess: () => {
-      toast.success('注文者を追加しました');
-      queryClient.invalidateQueries({ queryKey: ['patrons'] });
-      handleCloseDialog();
+  const save = useMutation({
+    mutationFn: (input: Pick<Patron, 'name' | 'portrait'>) => editingPatron
+      ? patronAPI.updatePatron(editingPatron.id, input)
+      : patronAPI.createPatron(input),
+    onSuccess: (saved) => {
+      queryClient.setQueryData<Patron[]>(['patrons'], (old = []) =>
+        [...old.filter(p => p.id !== saved.id), saved].sort((a, b) => a.name.localeCompare(b.name))
+      );
+      toast.success(editingPatron ? '注文者を更新しました' : '注文者を追加しました');
+      setDialogOpen(false);
     },
     onError: (error: AxiosError<{ message?: string }>) => {
-      toast.error(error.response?.data?.message || '注文者の追加に失敗しました');
-    },
-  });
-
-  const updatePatronMutation = useMutation({
-    mutationFn: ({ patronId, name }: { patronId: string; name: string }) =>
-      patronAPI.updatePatron(patronId, name),
-    onSuccess: () => {
-      toast.success('注文者名を更新しました');
-      queryClient.invalidateQueries({ queryKey: ['patrons'] });
-      handleCloseDialog();
-    },
-    onError: (error: AxiosError<{ message?: string }>) => {
-      toast.error(error.response?.data?.message || '注文者名の更新に失敗しました');
+      toast.error(error.response?.data?.message || '注文者を保存できませんでした');
     },
   });
 
   const handleOpenDialog = (patron?: Patron) => {
-    if (patron) {
-      setEditingPatron(patron);
-      setPatronName(patron.name);
-    } else {
-      setEditingPatron(null);
-      setPatronName('');
-    }
+    setEditingPatron(patron ?? null);
+    setPatronName(patron?.name ?? '');
+    setPortrait(patron?.portrait ?? null);
     setDialogOpen(true);
   };
 
   const handleCloseDialog = () => {
-    setDialogOpen(false);
-    setEditingPatron(null);
-    setPatronName('');
+    if (!save.isPending) setDialogOpen(false);
   };
 
   const handleSubmit = () => {
-    if (!patronName.trim()) return;
-
-    if (editingPatron) {
-      updatePatronMutation.mutate({
-        patronId: editingPatron.id,
-        name: patronName.trim(),
-      });
-    } else {
-      createPatronMutation.mutate(patronName.trim());
-    }
+    if (!patronName.trim() || save.isPending) return;
+    save.mutate({ name: patronName.trim(), portrait });
   };
 
   if (isLoading) return <LoadingSkeleton />;
@@ -129,7 +108,7 @@ const PatronPage = () => {
                     </IconButton>
                   }>
                   <ListItemAvatar sx={{ minWidth: 68 }}>
-                    <PatronAvatar id={patron.id} size={58} />
+                    <PatronAvatar id={patron.id} portrait={patron.portrait} size={58} />
                   </ListItemAvatar>
                   <ListItemText
                     primary={patron.name}
@@ -149,25 +128,24 @@ const PatronPage = () => {
 
       <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
         <DialogTitle>
-          {editingPatron && <PatronAvatar id={editingPatron.id} />}
-          {editingPatron ? '注文者名を編集' : '新しい注文者を追加'}
+          {editingPatron ? '注文者を編集' : '新しい注文者を追加'}
         </DialogTitle>
         <DialogContent>
           <TextField
-            autoFocus
             margin="dense"
             label="注文者名"
             fullWidth
             variant="outlined"
             value={patronName}
             onChange={(e) => setPatronName(e.target.value)}
-            onKeyPress={(e) => {
-              if (e.key === 'Enter') {
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                 handleSubmit();
               }
             }}
             sx={{ mt: 2 }}
           />
+          <PortraitPicker value={portrait} onChange={setPortrait} />
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCloseDialog}>キャンセル</Button>
@@ -176,8 +154,7 @@ const PatronPage = () => {
             variant="contained"
             disabled={
               !patronName.trim() ||
-              createPatronMutation.isPending ||
-              updatePatronMutation.isPending
+              save.isPending
             }
           >
             {editingPatron ? '更新' : '追加'}

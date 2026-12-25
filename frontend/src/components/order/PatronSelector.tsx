@@ -71,7 +71,7 @@ const PatronSelector = ({ open, onClose, onCreate, patrons }: PatronSelectorProp
                     }}
                   >
                     <ListItemIcon>
-                      <PatronAvatar id={patron.id} size={44} />
+                      <PatronAvatar id={patron.id} portrait={patron.portrait} size={44} />
                     </ListItemIcon>
                     <ListItemText
                       primary={patron.name}

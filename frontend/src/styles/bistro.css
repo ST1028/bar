@@ -185,3 +185,49 @@
 .bistro-login .amplify-field { text-align: left; }
 .bistro-login .amplify-input { font-size: 16px; border-radius: 12px; background: #fffdf2; }
 .bistro-login .amplify-field-group__outer-end button { border-radius: 0 12px 12px 0; }
+
+.guest-art {
+  display: inline-block;
+  flex: none;
+  position: relative;
+  border: 2px solid var(--cream);
+  border-radius: 50%;
+  overflow: hidden;
+  vertical-align: middle;
+  background: #fff9d2;
+}
+.guest-art > img, .guest-art > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.portrait-picker { border: 0; padding: 0; margin: 16px 0 0; min-width: 0; }
+.portrait-picker legend { margin-bottom: 10px; font-size: 14px; }
+.portrait-picker button {
+  background: transparent;
+  color: var(--blue);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  touch-action: manipulation;
+}
+.portrait-styles, .portrait-options { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.portrait-styles button {
+  border-color: var(--blue);
+  border-radius: 18px;
+  flex-direction: column;
+  padding: 8px;
+  font: italic bold 21px var(--display);
+  gap: 4px;
+}
+.portrait-styles button[aria-pressed=true] { background: var(--blue); color: var(--cream); }
+.portrait-options { grid-template-columns: repeat(4, minmax(0,1fr)); margin-top: 16px; gap: 6px; }
+.portrait-options button { border-radius: 50%; padding: 0; justify-self: center; border-width: 2px; }
+.portrait-options button[aria-pressed=true] { border-color: var(--red); }
+.portrait-auto { margin: 6px auto 0; font-size: 14px; }
+.portrait-auto[aria-pressed=true] { text-decoration: underline; text-underline-offset: 5px; }

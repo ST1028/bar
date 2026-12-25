@@ -130,7 +130,7 @@ const CartDrawer = ({ open, onClose, onPatronSelect, onOrderSuccess }: CartDrawe
             }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <PatronAvatar id={selectedPatron.id} size={52} />
+                  <PatronAvatar id={selectedPatron.id} portrait={selectedPatron.portrait} size={52} />
                   <Box>
                     <Typography variant="caption" sx={{ display: 'block' }}>
                       注文者

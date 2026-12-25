@@ -171,7 +171,8 @@ const HistoryPage = () => {
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
                           <Box>
                             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                              <PatronAvatar id={patronGroup.patronId} size={40} />
+                              <PatronAvatar id={patronGroup.patronId} size={40}
+                                portrait={patrons?.find(p => p.id === patronGroup.patronId)?.portrait} />
                               <Typography variant="h6" component="h3" sx={{ overflowWrap: 'anywhere' }}>
                                 {patronGroup.patronName}
                               </Typography>

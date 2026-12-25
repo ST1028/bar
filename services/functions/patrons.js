@@ -13,9 +13,10 @@ const {
 
 const TABLE_NAME = process.env.TABLE_NAME;
 
-exports.handler = async (event) => {
-  console.log('Event:', JSON.stringify(event, null, 2));
+// Old clients omit portrait. Null explicitly restores the default illustration.
+const validPortrait = value => value == null || (Number.isInteger(value) && value >= 0 && value < 16);
 
+exports.handler = async (event) => {
   try {
     // Handle CORS preflight
     if (event.httpMethod === 'OPTIONS') {
@@ -54,6 +55,7 @@ const getPatrons = async (tenantId) => {
     const result = patrons.map(patron => ({
       id: patron.patronId,
       name: patron.name,
+      portrait: patron.portrait ?? null,
       createdAt: patron.createdAt,
     })).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -67,7 +69,8 @@ const getPatrons = async (tenantId) => {
 const createPatron = async (event, tenantId) => {
   try {
     const body = JSON.parse(event.body || '{}');
-    const { name } = body;
+    const { name, portrait } = body;
+    if (!validPortrait(portrait)) return errorResponse(400, 'Invalid portrait');
 
     if (!name || typeof name !== 'string' || name.trim().length === 0) {
       return errorResponse(400, 'Name is required');
@@ -84,6 +87,7 @@ const createPatron = async (event, tenantId) => {
       tenantId,
       patronId,
       name: name.trim(),
+      portrait: portrait ?? null,
       createdAt: now,
     };
 
@@ -93,6 +97,7 @@ const createPatron = async (event, tenantId) => {
       patron: {
         id: patronId,
         name: name.trim(),
+        portrait: patron.portrait,
         createdAt: now,
       },
     });
@@ -106,7 +111,8 @@ const updatePatron = async (event, tenantId) => {
   try {
     const patronId = event.pathParameters?.patronId;
     const body = JSON.parse(event.body || '{}');
-    const { name } = body;
+    const { name, portrait } = body;
+    if (!validPortrait(portrait)) return errorResponse(400, 'Invalid portrait');
 
     if (!patronId) {
       return errorResponse(400, 'Patron ID is required');
@@ -129,8 +135,8 @@ const updatePatron = async (event, tenantId) => {
     const updatedPatron = await updateItem(
       TABLE_NAME,
       { pk: tenantId, sk: `PATRON#${patronId}` },
-      'SET #name = :name, #gsi1sk = :name',
-      { ':name': name.trim() },
+      'SET #name = :name, #gsi1sk = :name' + (portrait === undefined ? '' : ', portrait = :portrait'),
+      { ':name': name.trim(), ...(portrait === undefined ? {} : { ':portrait': portrait }) },
       { '#name': 'name', '#gsi1sk': 'gsi1sk' }
     );
 
@@ -138,6 +144,7 @@ const updatePatron = async (event, tenantId) => {
       patron: {
         id: patronId,
         name: updatedPatron.name,
+        portrait: updatedPatron.portrait ?? null,
         createdAt: updatedPatron.createdAt,
       },
     });

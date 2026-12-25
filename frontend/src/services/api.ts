@@ -140,13 +140,13 @@ export const patronAPI = {
     return response.data.patrons;
   },
   
-  createPatron: async (name: string): Promise<Patron> => {
-    const response = await apiClient.post<{ patron: Patron }>('/patrons', { name });
+  createPatron: async (input: Pick<Patron, 'name' | 'portrait'>): Promise<Patron> => {
+    const response = await apiClient.post<{ patron: Patron }>('/patrons', input);
     return response.data.patron;
   },
   
-  updatePatron: async (patronId: string, name: string): Promise<Patron> => {
-    const response = await apiClient.patch<{ patron: Patron }>(`/patrons/${patronId}`, { name });
+  updatePatron: async (patronId: string, input: Pick<Patron, 'name' | 'portrait'>): Promise<Patron> => {
+    const response = await apiClient.patch<{ patron: Patron }>(`/patrons/${patronId}`, input);
     return response.data.patron;
   },
 };
