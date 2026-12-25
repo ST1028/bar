@@ -2,7 +2,7 @@ import { useState, useLayoutEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import CartDrawer from './order/CartDrawer';
 import PatronSelector from './order/PatronSelector';
-import ConfettiAnimation from './ConfettiAnimation';
+import OrderCheers from './OrderCheers';
 import { patronAPI } from '../services/api';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
@@ -53,7 +53,7 @@ const AuthenticatedApp = () => {
         setCartOpen(false);
         navigate('/patrons');
       }} open={choosingPatron} onClose={() => setChoosingPatron(false)} patrons={patrons || []} />
-      <ConfettiAnimation open={success} onClose={() => setSuccess(false)} />
+      <OrderCheers open={success} onClose={() => setSuccess(false)} />
     </>
   );
 };

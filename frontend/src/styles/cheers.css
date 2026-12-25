@@ -1,0 +1,56 @@
+.cheers-overlay {
+  display: grid;
+  place-items: center;
+  overflow: auto;
+}
+.cheers-overlay .MuiBackdrop-root {
+  background: rgb(8 26 82 / 48%);
+  backdrop-filter: blur(5px);
+}
+.cheers-card {
+  position: relative;
+  width: min(81vw, 320px);
+  padding: 26px 0 46px;
+  background: var(--cream);
+  border-radius: 50% 50% 16% 16% / 34% 34% 11% 11%;
+  border: 0;
+  cursor: pointer;
+  color: var(--blue);
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.cheers-card::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1.5px solid;
+  border-radius: inherit;
+}
+.cheers-card svg { display: block; width: 80%; margin: auto; max-height: 40dvh; }
+.cheers-card span { display: block; font: italic 900 min(18vw,72px)/1 var(--display); letter-spacing: -.075em; }
+.cheers-card i { color: var(--red); }
+.cheers-card strong { display: block; margin-top: 14px; font-size: min(4vw,16px); letter-spacing: .05em; }
+.cheers-glass { transform: translate(87px, 64px) rotate(17deg); }
+.cheers-star, .cheers-heart { transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cheers-glass { animation: clink 1.18s .08s both; }
+  .cheers-heart, .cheers-star { animation: cheers-pop .55s .61s both; }
+  .cheers-star:nth-child(2) { animation-delay: .78s; }
+  .cheers-star:nth-child(3) { animation-delay: .88s; }
+  .cheers-card span { animation: cheers-sign .46s .32s both; }
+}
+@keyframes clink {
+  0% { transform: translate(47px,96px) rotate(-10deg); opacity: 0; }
+  25% { transform: translate(67px,60px) rotate(3deg); opacity: 1; }
+  45% { transform: translate(95px,55px) rotate(23deg); }
+  63% { transform: translate(80px,65px) rotate(11deg); }
+  82% { transform: translate(89px,62px) rotate(19deg); }
+}
+@keyframes cheers-pop {
+  from { transform: translateY(20px) scale(0) rotate(-20deg); }
+  55% { transform: scale(1.2) rotate(6deg); }
+}
+@keyframes cheers-sign {
+  from { transform: translateY(10px) rotate(-5deg); opacity: 0; }
+}
